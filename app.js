@@ -80,6 +80,7 @@
   const savedAccountsList = document.getElementById("saved-accounts-list");
   const btnImportBackup = document.getElementById("btn-import-backup");
   const inputImportBackup = document.getElementById("input-import-backup");
+  const btnGoogleLogin = document.getElementById("btn-google-login");
 
   const homeView = document.getElementById("home-view");
   const examView = document.getElementById("exam-view");
@@ -87,8 +88,10 @@
   const statSubjects = document.getElementById("stat-subjects");
   const statQuestions = document.getElementById("stat-questions");
   const statCompleted = document.getElementById("stat-completed");
+  const homeUserPhoto = document.getElementById("home-user-photo");
   const homeUserAvatar = document.getElementById("home-user-avatar");
   const homeUserName = document.getElementById("home-user-name");
+  const homeCloudBadge = document.getElementById("home-cloud-badge");
 
   const examTitleEl = document.getElementById("exam-title");
   const examSubtitleEl = document.getElementById("exam-subtitle");
@@ -155,8 +158,57 @@
   }
 
   function getUserPrefix(username) {
-    const u = (username || (state.currentUser && state.currentUser.username) || "guest").toLowerCase();
-    return `azota_u_${u}_`;
+    const id = username || (state.currentUser && (state.currentUser.uid || state.currentUser.username)) || "guest";
+    return `azota_u_${String(id).toLowerCase()}_`;
+  }
+
+  let cloudSyncTimer = null;
+  function scheduleCloudSync() {
+    if (!state.currentUser || !state.currentUser.isGoogle || !state.currentUser.uid) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      syncToCloudNow();
+    }, 2500);
+  }
+
+  async function syncToCloudNow() {
+    if (!state.currentUser || !state.currentUser.isGoogle || !state.currentUser.uid) return false;
+    if (typeof FirebaseCloud === "undefined") return false;
+    const { scores, progress } = collectUserSnapshot();
+    const archives = loadArchives();
+    return FirebaseCloud.saveUserData(state.currentUser.uid, {
+      account: {
+        uid: state.currentUser.uid,
+        email: state.currentUser.username,
+        fullName: state.currentUser.fullName
+      },
+      scores,
+      progress,
+      archives
+    });
+  }
+
+  async function hydrateFromCloud(uid) {
+    if (typeof FirebaseCloud === "undefined" || !uid) return false;
+    const cloudData = await FirebaseCloud.loadUserData(uid);
+    if (!cloudData) return false;
+    const prefix = getUserPrefix(uid);
+    try {
+      if (cloudData.scores && Object.keys(cloudData.scores).length > 0) {
+        localStorage.setItem(`${prefix}scores`, JSON.stringify(cloudData.scores));
+      }
+      if (Array.isArray(cloudData.archives) && cloudData.archives.length > 0) {
+        localStorage.setItem(`${prefix}archives`, JSON.stringify(cloudData.archives));
+      }
+      if (cloudData.progress && typeof cloudData.progress === "object") {
+        Object.keys(cloudData.progress).forEach(k => {
+          localStorage.setItem(`${prefix}state_${k}`, JSON.stringify(cloudData.progress[k]));
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function getStorageKey(topicId, mode) {
@@ -316,7 +368,6 @@
   }
 
   function openLogoutModal() {
-    // Save active exam state first so summary is 100% up to date
     if (state.view === "exam") saveState();
     const { scores, summaryLines } = collectUserSnapshot();
     const completedCount = Object.keys(scores).length;
@@ -336,7 +387,7 @@
     logoutModal.classList.remove("hidden");
   }
 
-  function performArchiveAndLogout(downloadJson = false) {
+  async function performArchiveAndLogout(downloadJson = false) {
     if (state.view === "exam") saveState();
     const note = logoutNoteInput.value.trim();
     const { scores, progress, summaryLines } = collectUserSnapshot();
@@ -349,26 +400,40 @@
       summary: summaryLines.length > 0 ? summaryLines : ["Lưu phiên làm việc (chưa có câu trả lời mới)"],
       completedCount: Object.keys(scores).length
     });
-    // Keep last 30 archive records
+    const trimmedArchives = archives.slice(0, 30);
     try {
-      localStorage.setItem(getArchiveKey(), JSON.stringify(archives.slice(0, 30)));
+      localStorage.setItem(getArchiveKey(), JSON.stringify(trimmedArchives));
     } catch (_) {}
 
+    let syncedCloud = false;
+    if (state.currentUser && state.currentUser.isGoogle && state.currentUser.uid) {
+      syncedCloud = await syncToCloudNow();
+    }
+
     if (downloadJson) {
-      exportBackupFile(scores, progress, archives.slice(0, 30));
+      exportBackupFile(scores, progress, trimmedArchives);
     }
 
     logoutModal.classList.add("hidden");
     stopTimer();
     const savedName = state.currentUser.fullName;
+    const wasGoogle = Boolean(state.currentUser.isGoogle);
     state.currentUser = null;
     state.topic = null;
     try {
       localStorage.removeItem(SESSION_KEY);
     } catch (_) {}
 
+    if (wasGoogle && typeof FirebaseCloud !== "undefined") {
+      await FirebaseCloud.signOut();
+    }
+
     renderAuth();
-    showToast(`✓ Đã lưu trữ toàn bộ thông tin của ${savedName} & đăng xuất!`);
+    showToast(
+      syncedCloud
+        ? `☁️ Đã lưu trữ lên đám mây Google cho ${savedName} & đăng xuất!`
+        : `✓ Đã lưu trữ toàn bộ thông tin của ${savedName} & đăng xuất!`
+    );
   }
 
   function exportBackupFile(scoresOpt, progressOpt, archivesOpt) {
@@ -554,6 +619,7 @@
         elapsedSec: state.elapsedSec
       }));
     } catch (_) {}
+    scheduleCloudSync();
   }
 
   function loadState(topic, mode) {
@@ -596,7 +662,16 @@
 
     const name = state.currentUser.fullName || state.currentUser.username;
     homeUserName.textContent = name;
-    homeUserAvatar.textContent = name.trim().charAt(0).toUpperCase();
+    if (state.currentUser.photoURL) {
+      homeUserPhoto.src = state.currentUser.photoURL;
+      homeUserPhoto.classList.remove("hidden");
+      homeUserAvatar.classList.add("hidden");
+    } else {
+      homeUserPhoto.classList.add("hidden");
+      homeUserAvatar.classList.remove("hidden");
+      homeUserAvatar.textContent = name.trim().charAt(0).toUpperCase();
+    }
+    homeCloudBadge.classList.toggle("hidden", !state.currentUser.isGoogle);
 
     const scores = loadScoreHistory();
     const totalQ = TOPICS.reduce((sum, t) => sum + countTopicQuestions(t, "practice"), 0);
@@ -1287,6 +1362,7 @@
       const score = updateResultPanel();
       saveScoreHistory(state.topic.id, score);
     }
+    syncToCloudNow();
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1373,7 +1449,6 @@
     }
   });
 
-  // Backup import on Auth view
   btnImportBackup.addEventListener("click", () => inputImportBackup.click());
   inputImportBackup.addEventListener("change", e => {
     const file = e.target.files && e.target.files[0];
@@ -1424,9 +1499,56 @@
     renderHome();
   });
 
-  document.getElementById("btn-quick-save").addEventListener("click", () => {
+  if (btnGoogleLogin) {
+    btnGoogleLogin.addEventListener("click", async () => {
+      authErrorEl.classList.add("hidden");
+      btnGoogleLogin.disabled = true;
+      const origHTML = btnGoogleLogin.innerHTML;
+      btnGoogleLogin.textContent = "Đang kết nối Google...";
+      try {
+        const user = await FirebaseCloud.signInWithGoogle();
+        if (user) {
+          const userObj = {
+            uid: user.uid,
+            username: user.email || user.uid,
+            fullName: user.displayName || user.email || "Học sinh",
+            photoURL: user.photoURL || "",
+            isGoogle: true
+          };
+          state.currentUser = userObj;
+          const hadCloud = await hydrateFromCloud(user.uid);
+          loginSuccess(userObj);
+          showToast(
+            hadCloud
+              ? `☁️ Chào mừng ${userObj.fullName}! Đã đồng bộ dữ liệu từ Google.`
+              : `🎉 Chào mừng ${userObj.fullName}! Đăng nhập Google thành công.`
+          );
+        }
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/popup-closed-by-user") {
+          showAuthError("Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng thử lại.");
+        } else if (code === "auth/unauthorized-domain") {
+          showAuthError("Tên miền hiện tại chưa được cấp phép trong Firebase Auth.");
+        } else {
+          showAuthError("Không thể đăng nhập bằng Google: " + (err && err.message ? err.message : "Lỗi kết nối."));
+        }
+      } finally {
+        btnGoogleLogin.disabled = false;
+        btnGoogleLogin.innerHTML = origHTML;
+      }
+    });
+  }
+
+  document.getElementById("btn-quick-save").addEventListener("click", async () => {
     saveState();
-    showToast(`✓ Đã lưu tiến độ lúc ${new Date().toLocaleTimeString("vi-VN")}!`);
+    if (state.currentUser && state.currentUser.isGoogle) {
+      const ok = await syncToCloudNow();
+      showToast(ok ? `☁️ Đã lưu & đồng bộ đám mây lúc ${new Date().toLocaleTimeString("vi-VN")}!` : `✓ Đã lưu tiến độ cục bộ!`);
+    } else {
+      showToast(`✓ Đã lưu tiến độ lúc ${new Date().toLocaleTimeString("vi-VN")}!`);
+    }
   });
 
   document.getElementById("btn-logout-home").addEventListener("click", openLogoutModal);
@@ -1473,6 +1595,24 @@
   });
 
   // ================= INIT =================
+  if (typeof FirebaseCloud !== "undefined") {
+    FirebaseCloud.init();
+    FirebaseCloud.onAuthStateChanged(async fbUser => {
+      if (fbUser && (!state.currentUser || !state.currentUser.isGoogle || state.currentUser.uid !== fbUser.uid)) {
+        const userObj = {
+          uid: fbUser.uid,
+          username: fbUser.email || fbUser.uid,
+          fullName: fbUser.displayName || fbUser.email || "Học sinh",
+          photoURL: fbUser.photoURL || "",
+          isGoogle: true
+        };
+        state.currentUser = userObj;
+        await hydrateFromCloud(fbUser.uid);
+        loginSuccess(userObj);
+      }
+    });
+  }
+
   try {
     const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     if (savedSession && savedSession.username) {
