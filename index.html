@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZ Luyện Đề 10 – Toán, Vật lí &amp; Tiếng Anh (Luyện tập &amp; Thi thử)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body class="is-home">
+  <!-- ================= AUTH / LOGIN VIEW ================= -->
+  <div id="auth-view" class="auth-view hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge brand-badge-lg auth-badge">AZ</div>
+        <h1>AZ Luyện Đề 10</h1>
+        <p>Đăng nhập để tự động lưu bài làm, điểm thi thử và lịch sử học tập theo từng tài khoản</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button">Đăng nhập</button>
+        <button id="tab-register" class="auth-tab" type="button">Tạo tài khoản mới</button>
+      </div>
+
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <div id="auth-fullname-group" class="form-group hidden">
+          <label for="auth-fullname">Họ và tên hiển thị</label>
+          <input id="auth-fullname" type="text" placeholder="VD: Nguyễn Vinh Khang" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-username">Tên đăng nhập</label>
+          <input id="auth-username" type="text" placeholder="VD: khang10a1" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password">Mật khẩu</label>
+          <input id="auth-password" type="password" placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)" required autocomplete="current-password" />
+        </div>
+
+        <div id="auth-error" class="auth-error hidden"></div>
+
+        <button id="btn-auth-submit" class="btn btn-primary btn-full auth-submit-btn" type="submit">
+          Đăng nhập vào hệ thống
+        </button>
+      </form>
+
+      <!-- Saved accounts on this device -->
+      <div id="saved-accounts-wrap" class="saved-accounts-wrap hidden">
+        <div class="saved-accounts-title">Tài khoản đã lưu trên thiết bị này:</div>
+        <div id="saved-accounts-list" class="saved-accounts-list"></div>
+      </div>
+
+      <div class="auth-footer">
+        <button id="btn-import-backup" class="btn-link" type="button">📂 Khôi phục dữ liệu từ file sao lưu (.json)</button>
+        <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HOME / DASHBOARD VIEW ================= -->
+  <div id="home-view" class="home-view hidden">
+    <header class="home-header">
+      <div class="home-header-inner">
+        <div class="home-brand">
+          <div class="brand-badge brand-badge-lg">AZ</div>
+          <div>
+            <h1>AZ Luyện Đề 10</h1>
+            <p>Hệ thống luyện tập &amp; thi thử chuẩn cấu trúc THPT 2025 – Tự động giải chi tiết câu sai</p>
+          </div>
+        </div>
+
+        <div class="home-right-col">
+          <div class="user-bar">
+            <div class="user-pill">
+              <span class="user-avatar" id="home-user-avatar">K</span>
+              <span id="home-user-name">Học sinh</span>
+            </div>
+            <button id="btn-open-archive" class="btn-ghost-light" type="button" title="Xem các lần đã lưu trữ">
+              📜 Lịch sử lưu
+            </button>
+            <button id="btn-logout-home" class="btn-logout-light" type="button">
+              💾 Lưu &amp; Đăng xuất
+            </button>
+          </div>
+
+          <div class="home-stats" id="home-stats">
+            <div class="stat-box">
+              <span class="stat-num" id="stat-subjects">3</span>
+              <span class="stat-label">Môn học</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="stat-questions">95</span>
+              <span class="stat-label">Câu hỏi</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="stat-completed">0</span>
+              <span class="stat-label">Đề đã thi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <!-- Subject Selector Tabs -->
+      <section class="subject-bar" aria-label="Chọn môn học">
+        <button class="subject-tab active" data-subject="all">
+          <span class="subject-icon">📚</span>
+          <span class="subject-tab-text">
+            <strong>Tất cả môn</strong>
+            <small>Toán, Vật lí &amp; Anh</small>
+          </span>
+        </button>
+        <button class="subject-tab" data-subject="toan">
+          <span class="subject-icon">📐</span>
+          <span class="subject-tab-text">
+            <strong>Toán 10</strong>
+            <small>Hàm số và đồ thị</small>
+          </span>
+        </button>
+        <button class="subject-tab" data-subject="vatli">
+          <span class="subject-icon">⚡</span>
+          <span class="subject-tab-text">
+            <strong>Vật lí 10</strong>
+            <small>Trọng lực &amp; Lực ma sát</small>
+          </span>
+        </button>
+        <button class="subject-tab" data-subject="anh">
+          <span class="subject-icon">🇬🇧</span>
+          <span class="subject-tab-text">
+            <strong>Tiếng Anh 10</strong>
+            <small>Gerund &amp; Infinitive</small>
+          </span>
+        </button>
+      </section>
+
+      <!-- Mode Explainer Strip -->
+      <section class="mode-guide">
+        <div class="mode-guide-item mode-guide-practice">
+          <span class="mode-guide-badge">📘 Luyện tập</span>
+          <span>Không giới hạn giờ, làm trọn bộ ngân hàng câu hỏi, <strong>kiểm tra đáp án &amp; xem lời giải chi tiết ngay từng câu</strong>.</span>
+        </div>
+        <div class="mode-guide-item mode-guide-exam">
+          <span class="mode-guide-badge">⏱ Thi thử</span>
+          <span>Bấm giờ <strong>45 phút</strong> chuẩn Azota (thang 10 điểm), nộp bài mới chấm và <strong>tự động mở lời giải cho mọi câu sai</strong>.</span>
+        </div>
+      </section>
+
+      <!-- Topic Cards Container -->
+      <section id="topics-grid" class="topics-grid"></section>
+    </main>
+  </div>
+
+  <!-- ================= EXAM / PRACTICE VIEW ================= -->
+  <div id="exam-view" class="exam-view hidden">
+    <!-- Top Sticky Header (Azota Style) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-back-home" class="btn-back" title="Quay lại chọn môn / chuyên đề">
+          ← Trang chủ
+        </button>
+        <div class="exam-meta">
+          <div class="exam-title-row">
+            <span id="mode-pill" class="mode-pill mode-exam">Thi thử</span>
+            <h1 id="exam-title">Đề kiểm tra</h1>
+          </div>
+          <p id="exam-subtitle">Mô tả chuyên đề</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="timer-pill" id="timer-pill" title="Thời gian làm bài">
+          <span class="timer-icon">⏱</span>
+          <span id="timer-display">45:00</span>
+        </div>
+        <div class="progress-pill">
+          Đã làm: <strong id="answered-count">0</strong>/<span id="total-count">28</span>
+        </div>
+        <button id="btn-quick-save" class="btn btn-outline btn-sm" type="button" title="Lưu tiến độ ngay">
+          💾 Lưu
+        </button>
+        <button id="btn-submit" class="btn btn-primary">Nộp bài</button>
+        <button id="btn-reset-top" class="btn btn-outline hidden">Làm lại đề</button>
+        <button id="btn-logout-exam" class="btn btn-outline btn-sm" type="button" title="Lưu trữ thông tin và đăng xuất">
+          Đăng xuất
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Layout -->
+    <div class="container">
+      <main class="main-content">
+        <!-- Collapsible Theory Summary (Practice mode only) -->
+        <section id="theory-panel" class="theory-panel hidden">
+          <button id="btn-toggle-theory" class="theory-toggle" type="button">
+            <span>📖 Tóm tắt kiến thức trọng tâm</span>
+            <span id="theory-chevron">▸ Mở xem</span>
+          </button>
+          <div id="theory-body" class="theory-body hidden"></div>
+        </section>
+
+        <!-- Retry Wrong Mode Banner -->
+        <div id="retry-banner" class="retry-banner hidden">
+          <div>
+            <strong>Chế độ luyện lại câu sai:</strong> Bạn đang làm lại <span id="retry-count">0</span> câu chưa đúng ở lượt trước.
+          </div>
+          <button id="btn-exit-retry" class="btn btn-sm btn-outline">Về toàn bộ đề</button>
+        </div>
+
+        <!-- Result Summary Card (shown after submit) -->
+        <section id="result-panel" class="result-panel hidden">
+          <div class="result-header">
+            <div class="score-circle">
+              <div class="score-value" id="score-total">0,00</div>
+              <div class="score-max">/ 10 điểm</div>
+            </div>
+            <div class="result-details">
+              <h2 id="result-headline">Kết quả bài làm</h2>
+              <p class="result-time">Thời gian làm bài: <strong id="time-spent">00:00</strong></p>
+              <div class="part-scores">
+                <div class="part-score-chip">
+                  <span>Phần I (TN)</span>
+                  <strong id="score-p1">0/18 câu (0,00đ)</strong>
+                </div>
+                <div class="part-score-chip">
+                  <span>Phần II (Đ/S)</span>
+                  <strong id="score-p2">0/16 ý (0,00đ)</strong>
+                </div>
+                <div class="part-score-chip">
+                  <span>Phần III (TLN)</span>
+                  <strong id="score-p3">0/6 câu (0,00đ)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <div class="filter-group" id="filter-group">
+              <button class="filter-btn active" data-filter="all">Tất cả (<span id="f-all">28</span>)</button>
+              <button class="filter-btn filter-wrong" data-filter="wrong">Câu sai / Thiếu (<span id="f-wrong">0</span>)</button>
+              <button class="filter-btn filter-correct" data-filter="correct">Câu đúng (<span id="f-correct">0</span>)</button>
+            </div>
+            <div class="action-buttons">
+              <button id="btn-retry-wrong" class="btn btn-warning">Làm lại các câu sai</button>
+              <button id="btn-retry-all" class="btn btn-outline">Làm lại toàn bộ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Questions Container -->
+        <div id="questions-container"></div>
+      </main>
+
+      <!-- Right Sticky Sidebar (Phiếu trả lời) -->
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-header">
+            <h3>Phiếu trả lời</h3>
+            <span class="sidebar-hint">Nhấn số câu để chuyển nhanh</span>
+          </div>
+
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-empty"></i>Chưa làm</span>
+            <span class="legend-item"><i class="dot dot-done"></i>Đã làm</span>
+            <span class="legend-item"><i class="dot dot-flag"></i>Xem lại</span>
+          </div>
+          <div class="legend legend-graded hidden" id="legend-graded">
+            <span class="legend-item"><i class="dot dot-correct"></i>Đúng</span>
+            <span class="legend-item"><i class="dot dot-partial"></i>Đúng 1 phần</span>
+            <span class="legend-item"><i class="dot dot-wrong"></i>Sai</span>
+          </div>
+
+          <div id="nav-container" class="nav-container"></div>
+
+          <div class="sidebar-footer">
+            <button id="btn-submit-sidebar" class="btn btn-primary btn-full">Nộp bài</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="submit-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">Xác nhận nộp bài</h3>
+      <p id="modal-message">Bạn có chắc chắn muốn nộp bài không?</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-submit" class="btn btn-outline">Tiếp tục làm</button>
+        <button id="btn-confirm-submit" class="btn btn-primary">Nộp bài ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save & Logout Archive Modal -->
+  <div id="logout-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-wide">
+      <h3>💾 Lưu trữ thông tin &amp; Đăng xuất</h3>
+      <p class="modal-sub">Toàn bộ đáp án đang làm, đồng hồ thời gian và điểm thi thử sẽ được lưu trữ an toàn vào tài khoản của bạn.</p>
+      <div id="logout-summary" class="logout-summary"></div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="logout-note">Ghi chú cho bản lưu này (tùy chọn)</label>
+        <input id="logout-note" type="text" placeholder="VD: Làm xong Phần I Toán, tối đi học về làm tiếp..." />
+      </div>
+      <div class="modal-actions modal-actions-stack">
+        <button id="btn-save-and-logout" class="btn btn-primary btn-full" type="button">
+          💾 Lưu trữ tiến độ &amp; Đăng xuất
+        </button>
+        <button id="btn-export-and-logout" class="btn btn-practice btn-full" type="button">
+          📥 Lưu + Tải file sao lưu (.json) &amp; Đăng xuất
+        </button>
+        <button id="btn-cancel-logout" class="btn btn-outline btn-full" type="button">
+          Ở lại tiếp tục làm bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive History Modal -->
+  <div id="archive-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="archive-modal-header">
+        <h3>📜 Lịch sử lưu trữ của bạn</h3>
+        <button id="btn-close-archive" class="btn btn-sm btn-outline" type="button">Đóng</button>
+      </div>
+      <div id="archive-list" class="archive-list"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="btn-export-now" class="btn btn-outline" type="button">📥 Tải file sao lưu (.json)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop hidden">
+    <div class="lightbox-content">
+      <button id="btn-close-lightbox" class="lightbox-close" aria-label="Đóng">×</button>
+      <img id="lightbox-img" src="" alt="Hình minh họa phóng to" />
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="questions.js?v=4"></script>
+  <script src="math_ham_so.js?v=4"></script>
+  <script src="english_gerund_infinitive.js?v=4"></script>
+  <script src="physics_ma_sat.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
