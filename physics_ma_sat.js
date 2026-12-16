@@ -671,9 +671,11 @@ const PHYSICS_MA_SAT_BOTRO_DATA = {
   subjectName: "Vật lí 10",
   isSupplemental: true,
   title: "Bổ trợ: Bài 0305 – Lực ma sát (Mapstudy)",
-  subtitle: "Tài liệu bổ trợ Vật lí 10 – Thầy Vũ Ngọc Anh (15 câu vận dụng + 12 câu tự luyện)",
-  durationMinutes: 45,
+  subtitle: "Luyện tập: 12 câu Bài tập tự luyện | Thi thử: 15 câu Bài thi online (VNA)",
+  durationMinutes: 30,
   mockIds: null,
+  // Phân tách tự động trong app.js: practiceParts = Phần Tự luyện (10 TN + 2 Đ/S), examParts = Phần Bài thi online (15 TN)
+  splitByPartId: { practice: ["part3", "part2"], exam: ["part1"] },
   theory: `
     <div class="theory-grid">
       <div class="theory-item">
