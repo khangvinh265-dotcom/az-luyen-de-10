@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body class="is-home">
   <div id="auth-view" class="auth-view hidden">
@@ -56,7 +56,7 @@
           </div>
           <div class="home-stats" id="home-stats">
             <div class="stat-box"><span class="stat-num" id="stat-subjects">3</span><span class="stat-label">Môn học</span></div>
-            <div class="stat-box"><span class="stat-num" id="stat-questions">221</span><span class="stat-label">Câu hỏi</span></div>
+            <div class="stat-box"><span class="stat-num" id="stat-questions">501</span><span class="stat-label">Câu hỏi</span></div>
             <div class="stat-box"><span class="stat-num" id="stat-completed">0</span><span class="stat-label">Đề đã thi</span></div>
           </div>
         </div>
@@ -66,8 +66,16 @@
       <section class="subject-bar" aria-label="Chọn môn học">
         <button class="subject-tab active" data-subject="all"><span class="subject-icon">📚</span><span class="subject-tab-text"><strong>Tất cả môn</strong><small>Toán, Vật lí &amp; Anh</small></span></button>
         <button class="subject-tab" data-subject="toan"><span class="subject-icon">📐</span><span class="subject-tab-text"><strong>Toán 10</strong><small>Hàm số và đồ thị</small></span></button>
-        <button class="subject-tab" data-subject="vatli"><span class="subject-icon">⚡</span><span class="subject-tab-text"><strong>Vật lí 10</strong><small>Động lực học (2.5–2.7)</small></span></button>
+        <button class="subject-tab" data-subject="vatli"><span class="subject-icon">⚡</span><span class="subject-tab-text"><strong>Vật lí 10</strong><small>Chuyên đề &amp; 10 đề HK1</small></span></button>
         <button class="subject-tab" data-subject="anh"><span class="subject-icon">🇬🇧</span><span class="subject-tab-text"><strong>Tiếng Anh 10</strong><small>Gerund &amp; Infinitive</small></span></button>
+      </section>
+      <section id="physics-subfilter" class="physics-subfilter hidden" aria-label="Phân mục Vật lí 10">
+        <span class="subfilter-label">Phân mục Vật lí 10:</span>
+        <div class="subfilter-pills">
+          <button class="subfilter-btn active" data-subfilter="all" type="button">⚡ Tất cả Vật lí <span class="subfilter-count">15</span></button>
+          <button class="subfilter-btn" data-subfilter="luyende" type="button">🎯 Luyện đề cuối HK1 <span class="subfilter-count">10 đề</span></button>
+          <button class="subfilter-btn" data-subfilter="chuyende" type="button">📚 Chuyên đề (2.5–2.7) <span class="subfilter-count">5</span></button>
+        </div>
       </section>
       <section class="mode-guide">
         <div class="mode-guide-item mode-guide-practice"><span class="mode-guide-badge">📘 Luyện tập</span><span>Lấy từ bộ <strong>Bài tập tự luyện</strong> (IPclass / Mapstudy), không giới hạn giờ, chấm ngay từng câu &amp; xem lời giải chi tiết.</span></div>
@@ -191,13 +199,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="questions.js?v=7"></script>
-  <script src="math_ham_so.js?v=7"></script>
-  <script src="english_gerund_infinitive.js?v=7"></script>
-  <script src="physics_ma_sat.js?v=7"></script>
-  <script src="physics_luc_can_nang.js?v=7"></script>
-  <script src="firebase_cloud.js?v=7"></script>
-  <script src="scratchpad.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="questions.js?v=8"></script>
+  <script src="math_ham_so.js?v=8"></script>
+  <script src="english_gerund_infinitive.js?v=8"></script>
+  <script src="physics_ma_sat.js?v=8"></script>
+  <script src="physics_luc_can_nang.js?v=8"></script>
+  <script src="physics_hk1_de1_5.js?v=8"></script>
+  <script src="physics_hk1_de6_10.js?v=8"></script>
+  <script src="firebase_cloud.js?v=8"></script>
+  <script src="scratchpad.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

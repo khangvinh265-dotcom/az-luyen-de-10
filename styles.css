@@ -300,3 +300,13 @@ body.is-home { padding-top: 0; }
 .pad-toolbar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: #fff; flex-wrap: wrap; }
 .pad-canvas-wrap { flex: 1; position: relative; overflow: hidden; background-color: #ffffff; background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px); background-size: 24px 24px; }
 .scratchpad-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.physics-subfilter { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.subfilter-label { font-size: 13.5px; font-weight: 700; color: #1e3a8a; white-space: nowrap; }
+.subfilter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.subfilter-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; color: #334155; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+.subfilter-btn:hover { border-color: var(--primary-light); color: var(--primary); background: var(--primary-soft); }
+.subfilter-btn.active { background: var(--primary-light); border-color: var(--primary-light); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
+.subfilter-count { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); color: inherit; }
+.subfilter-btn.active .subfilter-count { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.topic-card.is-luyende .topic-card-accent { background: linear-gradient(90deg, #0d9488, #2563eb); }
+.luyende-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }

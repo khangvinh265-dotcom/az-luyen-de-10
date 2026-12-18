@@ -37,6 +37,8 @@
     PHYSICS_MA_SAT_BOTRO_DATA,
     PHYSICS_LUC_CAN_DATA,
     PHYSICS_LUC_CAN_BOTRO_DATA,
+    ...(typeof PHYSICS_HK1_DE_1_5 !== "undefined" ? PHYSICS_HK1_DE_1_5 : []),
+    ...(typeof PHYSICS_HK1_DE_6_10 !== "undefined" ? PHYSICS_HK1_DE_6_10 : []),
     ENGLISH_GERUND_DATA
   ];
   const ACCOUNTS_KEY = "azota_accounts_v1";
@@ -54,6 +56,7 @@
     authMode: "login",    // "login" | "register"
     view: "auth",         // "auth" | "home" | "exam"
     subjectFilter: "all", // "all" | "toan" | "vatli" | "anh"
+    physicsSubFilter: "all", // "all" | "luyende" | "chuyende"
     topic: null,
     mode: "exam",         // "practice" | "exam"
     answers: {},
@@ -87,6 +90,7 @@
   const homeView = document.getElementById("home-view");
   const examView = document.getElementById("exam-view");
   const topicsGrid = document.getElementById("topics-grid");
+  const physicsSubfilter = document.getElementById("physics-subfilter");
   const statSubjects = document.getElementById("stat-subjects");
   const statQuestions = document.getElementById("stat-questions");
   const statCompleted = document.getElementById("stat-completed");
@@ -701,9 +705,24 @@
       tab.classList.toggle("active", tab.dataset.subject === state.subjectFilter);
     });
 
-    const filteredTopics = state.subjectFilter === "all"
+    if (physicsSubfilter) {
+      physicsSubfilter.classList.toggle("hidden", state.subjectFilter !== "vatli");
+      physicsSubfilter.querySelectorAll(".subfilter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.subfilter === state.physicsSubFilter);
+      });
+    }
+
+    let filteredTopics = state.subjectFilter === "all"
       ? TOPICS
       : TOPICS.filter(t => t.subjectId === state.subjectFilter);
+
+    if (state.subjectFilter === "vatli") {
+      if (state.physicsSubFilter === "luyende") {
+        filteredTopics = filteredTopics.filter(t => t.category === "luyende");
+      } else if (state.physicsSubFilter === "chuyende") {
+        filteredTopics = filteredTopics.filter(t => t.category !== "luyende");
+      }
+    }
 
     topicsGrid.innerHTML = "";
 
@@ -728,7 +747,7 @@
           : "";
 
       const card = document.createElement("article");
-      card.className = `topic-card subject-${topic.subjectId}${topic.isSupplemental ? " is-supplemental" : ""}`;
+      card.className = `topic-card subject-${topic.subjectId}${topic.isSupplemental ? " is-supplemental" : ""}${topic.category === "luyende" ? " is-luyende" : ""}`;
       card.innerHTML = `
         <div class="topic-card-accent"></div>
         <div class="topic-card-body">
@@ -738,6 +757,7 @@
                 ${SUBJECT_ICONS[topic.subjectId] || "📘"} ${topic.subjectName}
               </span>
               ${topic.isSupplemental ? `<span class="supplemental-chip">🌟 Bổ trợ</span>` : ""}
+              ${topic.category === "luyende" ? `<span class="luyende-chip">🎯 Luyện đề HK1</span>` : ""}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               ${inProgressBadge}
@@ -1513,6 +1533,15 @@
       renderHome();
     });
   });
+
+  if (physicsSubfilter) {
+    physicsSubfilter.querySelectorAll(".subfilter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.physicsSubFilter = btn.dataset.subfilter;
+        renderHome();
+      });
+    });
+  }
 
   document.getElementById("btn-back-home").addEventListener("click", () => {
     saveState();
